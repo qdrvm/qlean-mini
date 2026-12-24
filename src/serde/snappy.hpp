@@ -140,6 +140,9 @@ namespace lean::snappy {
         }
       } else if (type == ChunkType::Compressed
                  or type == ChunkType::Uncompressed) {
+        if (content.size() < Crc32::size()) {
+          return SnappyError::UNCOMPRESS_TRUNCATED;
+        }
         qtils::ByteVec buffer;
         auto expected_crc = content.first(Crc32::size());
         auto uncompressed = content.subspan(Crc32::size());

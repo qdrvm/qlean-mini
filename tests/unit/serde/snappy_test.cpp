@@ -20,3 +20,12 @@ TEST(SnappyTest, Framed) {
   auto uncompressed2 = lean::snappy::uncompressFramed(compressed2).value();
   EXPECT_EQ(uncompressed2, uncompressed);
 }
+
+// A data chunk must hold at least the 4-byte checksum.
+TEST(SnappyTest, FramedChunkShorterThanChecksum) {
+  for (auto hex :
+       {"00000000", "01000000", "00030000aabbcc", "01030000aabbcc"}) {
+    auto compressed = qtils::ByteVec::fromHex(hex).value();
+    EXPECT_FALSE(lean::snappy::uncompressFramed(compressed).has_value()) << hex;
+  }
+}
